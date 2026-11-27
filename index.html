@@ -67,17 +67,113 @@
   <dialog id="shipmentDialog" class="modal">
     <form id="shipmentForm" method="dialog">
       <div class="modal-head"><div><p class="eyebrow">NEW RECORD</p><h3>Register shipment</h3></div><button type="button" class="icon-btn" data-close="shipmentDialog">✕</button></div>
-      <div class="form-grid">
-        <label>Existing customer<select id="shipmentCustomer" required></select></label>
-        <label>Destination country<input id="destinationCountry" required placeholder="e.g. Senegal"></label>
-        <label>Shipping region<select id="shipmentRegion" required></select></label>
-        <label>Weight (kg)<input id="shipmentWeight" type="number" min="0.01" step="0.01" required></label>
-        <label>Shipping amount (GMD)<input id="shipmentAmount" type="number" min="0.01" step="0.01" required></label>
-        <label>Payment method<select id="paymentMethod"><option value="">Select method</option><option>Cash</option><option>Bank transfer</option><option>Mobile money</option><option>Other</option></select></label>
-        <label>Tariff used (optional)<select id="shipmentTariff"><option value="">Not selected</option></select></label>
-        <label>DHL tracking number (optional)<input id="shipmentTracking" placeholder="Enter when available"></label>
-        <label class="span-2">Notes<textarea id="shipmentNotes" rows="2"></textarea></label>
-      </div>
+
+<p class="form-section-title">SENDER DETAILS</p>
+<div class="form-grid">
+  <label>
+    Existing customer
+    <select id="shipmentCustomer" required></select>
+  </label>
+</div>
+
+<p class="form-section-title">RECEIVER DETAILS</p>
+<div class="form-grid">
+  <label>
+    Receiver full name
+    <input id="receiverName" required>
+  </label>
+
+  <label>
+    Receiver phone number
+    <input id="receiverPhone" type="tel" required>
+  </label>
+
+  <label>
+    Receiver email (optional)
+    <input id="receiverEmail" type="email">
+  </label>
+
+  <label>
+    Receiver country
+    <input id="destinationCountry" required
+           placeholder="e.g. Senegal">
+  </label>
+
+  <label>
+    Receiver city / town
+    <input id="receiverCity" required>
+  </label>
+
+  <label class="span-2">
+    Full delivery address
+    <input id="receiverAddress" required
+           placeholder="Street, area, landmark or delivery address">
+  </label>
+</div>
+
+<p class="form-section-title">PACKAGE DETAILS</p>
+<div class="form-grid">
+  <label class="span-2">
+    Package description
+    <input id="packageDescription" required
+           placeholder="Describe the contents of this shipment">
+  </label>
+
+  <label>
+    Number of pieces
+    <input id="packagePieces" type="number"
+           min="1" step="1" value="1" required>
+  </label>
+
+  <label>
+    Total weight (kg)
+    <input id="shipmentWeight" type="number"
+           min="0.01" step="0.01" required>
+  </label>
+</div>
+
+<p class="form-section-title">SHIPPING AND PAYMENT</p>
+<div class="form-grid">
+  <label>
+    Shipping region
+    <select id="shipmentRegion" required></select>
+  </label>
+
+  <label>
+    Shipping amount (GMD)
+    <input id="shipmentAmount" type="number"
+           min="0.01" step="0.01" required>
+  </label>
+
+  <label>
+    Payment method
+    <select id="paymentMethod">
+      <option value="">Select method</option>
+      <option>Cash</option>
+      <option>Bank transfer</option>
+      <option>Mobile money</option>
+      <option>Other</option>
+    </select>
+  </label>
+
+  <label>
+    Tariff used (optional)
+    <select id="shipmentTariff">
+      <option value="">Not selected</option>
+    </select>
+  </label>
+
+  <label>
+    DHL tracking number (optional)
+    <input id="shipmentTracking"
+           placeholder="Enter when available">
+  </label>
+
+  <label class="span-2">
+    Notes
+    <textarea id="shipmentNotes" rows="2"></textarea>
+  </label>
+</div> 
       <label class="confirm-check"><input id="paymentConfirmed" type="checkbox" required> I confirm that the customer has paid the full shipment amount.</label>
       <p class="hint">New shipments are saved as PAID. A 15% commission record is generated automatically by the database.</p>
       <div class="modal-actions"><button type="button" class="btn outline" data-close="shipmentDialog">Cancel</button><button class="btn primary" type="submit">Save paid shipment</button></div>
