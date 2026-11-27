@@ -181,7 +181,43 @@
     const amount=Number($("shipmentAmount").value), customer=$("shipmentCustomer").value;
     if(!customer||!amount||amount<=0){toast("Select a customer and enter a valid amount.",true);return;}
     const receipt=`JUL-${new Date().toISOString().slice(0,10).replaceAll("-","")}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;
-    const payload={receipt_number:receipt,customer_id:customer,destination_country:$("destinationCountry").value.trim(),region_id:$("shipmentRegion").value||null,weight_kg:Number($("shipmentWeight").value),amount,payment_status:"PAID",payment_method:$("paymentMethod").value||null,paid_at:new Date().toISOString(),tariff_id:$("shipmentTariff").value||null,dhl_tracking_number:$("shipmentTracking").value.trim()||null,notes:$("shipmentNotes").value.trim()||null,created_by:sessionUser.id};
+    
+const pieces = Number($("packagePieces").value);
+
+if (!Number.isInteger(pieces) || pieces < 1) {
+  toast("Enter a valid number of package pieces.", true);
+  return;
+}
+
+const payload = {
+  receipt_number: receipt,
+  customer_id: customer,
+
+  // Receiver details
+  destination_country: $("destinationCountry").value.trim(),
+  receiver_name: $("receiverName").value.trim(),
+  receiver_phone: $("receiverPhone").value.trim(),
+  receiver_email: $("receiverEmail").value.trim() || null,
+  receiver_city: $("receiverCity").value.trim(),
+  receiver_address: $("receiverAddress").value.trim(),
+
+  // Package details
+  package_description: $("packageDescription").value.trim(),
+  package_pieces: pieces,
+
+  // Existing shipment details
+  region_id: $("shipmentRegion").value || null,
+  weight_kg: Number($("shipmentWeight").value),
+  amount,
+  payment_status: "PAID",
+  payment_method: $("paymentMethod").value || null,
+  paid_at: new Date().toISOString(),
+  tariff_id: $("shipmentTariff").value || null,
+  dhl_tracking_number: $("shipmentTracking").value.trim() || null,
+  notes: $("shipmentNotes").value.trim() || null,
+  created_by: sessionUser.id
+};
+
     const {data,error}=await supabase.from("shipments").insert(payload).select("id").single();
     if(error)throw error;
     await logAction("SHIPMENT_CREATED",`Created paid shipment ${receipt}`,{shipment_id:data.id,amount});
