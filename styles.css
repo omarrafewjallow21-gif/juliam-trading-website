@@ -4,3 +4,30 @@
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
 @media(max-width:720px){.sidebar{position:fixed;z-index:10;left:-260px;top:0;bottom:0;transition:.2s}.sidebar.open{left:0}.menu-toggle{display:block}.topbar{padding:0 17px;height:78px}.content{padding:20px 14px}.stats{gap:9px}.stat{padding:14px}.stat .value{font-size:20px}.page-head{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.span-2{grid-column:auto}.login-card{padding:27px}.top-actions{font-size:10px}}
 @media print{body{background:#fff}.sidebar,.topbar,footer,.no-print,.toast{display:none!important}.app-shell,.main-area{display:block}.content{padding:0}.receipt{border:0;max-width:none}.receipt-wrap{display:block!important}}
+
+/* Shipment Delete Button */
+.mini-btn.danger {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mini-btn.danger:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  transform: translateY(-1px);
+}
+
+.mini-btn.danger:active {
+  transform: translateY(0);
+}
+
+.mini-btn.danger:focus-visible {
+  outline: 2px solid #dc2626;
+  outline-offset: 3px;
+}
