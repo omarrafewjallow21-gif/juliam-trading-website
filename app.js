@@ -91,7 +91,8 @@
       <section class="table-panel"><div class="table-head"><h3>Recent shipments</h3><button class="mini-btn" data-page="shipments">View all</button></div>${table(["Receipt","Customer","Destination","Amount","Status"],recent)}</section>`;
   }
   function renderShipments() {
-    const rows=cache.shipments.map(s=>`<tr><td><strong>${esc(s.receipt_number)}</strong></td><td>${esc(s.customers?.full_name)}</td><td>${esc(s.destination_country)}</td><td>${Number(s.weight_kg).toFixed(2)} kg</td><td>${money(s.amount)}</td><td><span class="pill green">${esc(s.payment_status)}</span></td><td><span class="pill ${s.shipment_status==="Delivered"?"green":s.shipment_status==="In Transit"?"blue":""}">${esc(s.shipment_status)}</span></td><td>${esc(s.dhl_tracking_number||"—")}</td><td><div class="actions"><button class="mini-btn" data-action="receipt" data-id="${s.id}">Receipt</button><button class="mini-btn" data-action="status" data-id="${s.id}">Update</button></div></td></tr>`).join("");
+    const rows=cache.shipments.map(s=>`<tr><td><strong>${esc(s.receipt_number)}</strong></td><td>${esc(s.customers?.full_name)}</td><td>${esc(s.destination_country)}</td><td>${Number(s.weight_kg).toFixed(2)} kg</td><td>${money(s.amount)}</td><td><span class="pill green">${esc(s.payment_status)}</span></td><td><span class="pill ${s.shipment_status==="Delivered"?"green":s.shipment_status==="In Transit"?"blue":""}">${esc(s.shipment_status)}</span></td><td>${esc(s.dhl_tracking_number||"—")}</td><td><div class="actions"><button class="mini-btn" data-action="receipt" data-id="${s.id}">Receipt</button><button class="mini-btn" data-action="status" data-id="${s.id}">Update</button><button class="mini-btn danger" data-action="delete-shipment" data-id="${s.id}">Delete</button>
+</div></td></tr>`).join("");
     return `${pageHead("Shipments","Only paid packages should be registered.",`<button class="btn primary" data-action="new-shipment">＋ Register shipment</button><button class="btn outline" data-action="export-shipments">Export CSV</button>`)}<div class="table-panel">${table(["Receipt","Customer","Destination","Weight","Amount","Payment","Delivery status","DHL tracking","Actions"],rows)}</div>`;
   }
   function renderCustomers() {
@@ -242,6 +243,45 @@ const payload = {
     if(a==="new-weight")openDialog("weightDialog");
     if(a==="new-tariff"){if(!cache.regions.length||!cache.weights.length){toast("Create at least one region and weight band first.",true);return;}fillSelect("tariffRegion",cache.regions.filter(x=>x.active),x=>x.name,x=>x.id);fillSelect("tariffWeight",cache.weights.filter(x=>x.active),x=>x.label,x=>x.id);openDialog("tariffDialog");}
     if(a==="receipt"){const s=cache.shipments.find(x=>x.id===id);if(!s)return;$("pageContent").innerHTML=`${pageHead("Customer receipt","Print or save this payment receipt.",`<button class="btn outline" data-page="shipments">Back to shipments</button>`)}<div class="receipt-wrap">${receiptHtml(s)}</div>`;}
+    
+if (a === "delete-shipment") {
+  const confirmed = confirm(
+    "WARNING!\n\n" +
+    "Are you sure you want to delete this shipment?\n\n" +
+    "The associated 15% commission record will also be deleted.\n\n" +
+    "This action cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    // First delete the commission linked to this shipment.
+    const { error: commissionError } = await supabase
+      .from("commissions")
+      .delete()
+      .eq("shipment_id", id);
+
+    if (commissionError) throw commissionError;
+
+    // Then delete the shipment.
+    const { error: shipmentError } = await supabase
+      .from("shipments")
+      .delete()
+      .eq("id", id);
+
+    if (shipmentError) throw shipmentError;
+
+    toast("Shipment and associated commission deleted successfully.");
+
+    await refreshAndRender("shipments");
+
+  } catch (error) {
+    console.error("Delete error:", error);
+    toast("Deletion failed: " + error.message, true);
+  }
+
+  return;
+}
     if(a==="status"){const s=cache.shipments.find(x=>x.id===id);if(!s)return;$("statusShipmentId").value=id;$("statusValue").value=s.shipment_status;$("statusTracking").value=s.dhl_tracking_number||"";openDialog("statusDialog");}
     if(a==="export-shipments")await exportShipments();
     if(a==="export-customers")await exportCustomers();
